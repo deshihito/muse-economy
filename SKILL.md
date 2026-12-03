@@ -4,7 +4,7 @@
 
 - The goal is finishing population-scale work **fast and efficiently**. Parallelism is one means, not the premise. Measured across 71- and 533-item populations, the dominant cost and time factor is **rounds × resent context**, not the degree of parallelism — so every mode is built to minimize rounds and keep context lean.
 
-- Pick a mode before starting (next section). The user naming a mode settles it. Otherwise: economy for judgment/extraction populations, balancer when a wrong label is expensive or the user asks for verification, ultrafast only for heavy per-item work or a hard deadline.
+- Pick a mode before starting (next section). The user naming a mode settles it. Otherwise: economy for intake-dominated populations (judgment, classification, extraction over large items), balancer when a wrong label is expensive or the user asks for verification, ultrafast only for heavy per-item work or a hard deadline. Scope note, measured (benchmarks 13–14): economy's edge scales with the task's intake share. On extraction over short documents a competent free-form agent self-organizes into pack-like batch reading and economy's speed edge shrinks to ~zero (its coverage guarantee remains). On generation work (writing tests, code, documents) economy showed no advantage at all — output-dominated work is bottlenecked by writing and the verify loop, not intake, so do not promise economy speedups there; use it, if at all, for the coverage manifest and batch discipline only.
 
 - Mechanical work (find, count, extract, format) is always one central deterministic script, in every mode. It beat both serial agents and fleets on time and cost at every scale measured (362k lines scanned in ~4s, zero worker tokens).
 

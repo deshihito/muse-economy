@@ -382,6 +382,48 @@ per 533 light items. Across all five economy variants (benches 5, 8, 10, 11,
 12), agreement stays within 98.7–98.9% and the same ~6 boundary items move —
 that residue is single-rater variance, and it is now thoroughly priced in.
 
+## Benchmarks 13–14 — does economy generalize beyond review? (2026-12-04)
+
+The optimizations above were all measured on review/classification work.
+Two more families, each against a free-form single agent:
+
+**Bench 13 — extraction** (structured records for 218 skills: name,
+purpose, category; names mechanically checkable against frontmatter):
+
+| | Time | Tokens | Name accuracy | Coverage |
+|---|---|---|---|---|
+| Economy (digest pack) | 83s | 1.19M | 149/149 | 218/218 |
+| Free-form | 89s | 1.25M | 149/149 | 218/218 |
+
+A tie. The free-form agent self-organized — it batch-read file heads through
+the shell, improvising the same pack the protocol would have built. With
+short source documents, intake is cheap either way and the pack saves
+little. Economy's residual value here is guaranteed coverage, not speed.
+
+**Bench 14 — generation** (write passing pytest suites for 18 stdlib
+functions, ≥3 cases each, run pytest and fix until green):
+
+| | Time | Tokens | Tests | Asserts | Pass |
+|---|---|---|---|---|---|
+| Economy (source pack) | 71s | 1.58M | 63 | 75 | 63/63 |
+| Free-form | 76s | 1.19M | 77 | 75 | 77/77 |
+
+Economy did not help; the free-form run wrote more tests and empirically
+probed three edge behaviors the pack-only run took from documentation. (The
+economy run's token total is partly confounded by pytest-environment
+troubleshooting rounds, but even discounting that, there is no win to
+claim.)
+
+**The scoping law:** economy's advantage is proportional to the task's
+*intake share*. Review/classification is intake-dominated (3.1× faster,
+0.59× cost, bench 5 vs 4-S). Extraction over short documents is mixed
+(~1.0× — a competent free-form agent converges to pack-like behavior on its
+own; the edge grows with item size and population). Generation is
+output-dominated — the bottleneck is writing and the verify loop, which no
+intake pack touches. The skill's economy claims are scoped accordingly;
+making the good pattern *reliable* rather than agent-dependent remains
+economy's value even where its measured edge is small.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
