@@ -458,6 +458,37 @@ Findings:
   its rounds on the judgment residue. This is the generation-side analog
   of the snippet pack — pack *measurements*, not just source.
 
+## Benchmarks 16–17 — scale, and whether the skill fires (2026-12-04)
+
+**Bench 16 — skill-driven economy at 2,004 items.** A fresh agent, told
+only to follow this skill's economy mode, audited every pass-only `except`
+across three codebases (CPython Lib, Django, AGO BOT; 10,024 except clauses,
+~1M lines). Results: **580s, 5.41M tokens, full coverage** — its enumeration
+was *better* than the independent AST check used to verify it (it handled
+3.16-dev syntax and unparseable fixtures with a text fallback; Django and
+BOT counts matched exactly). It found 3 genuine RISKY items in AGO BOT that
+no earlier run had labeled. But two failures matter:
+
+- **Per-item efficiency got worse, not better** (≈2,700 tokens/item vs
+  bench 12's ≈1,540): the agent spent its rounds inventing pipeline
+  infrastructure and built a ~2MB pack. Self-construction overhead is the
+  dominant term at this scale.
+- **Its self-invented pre-label rules covered 92.5% of the population
+  unvalidated** — and the six known decisive CPython items came out
+  SAFE×4 / UNCLEAR×2, RISKY 0. Rule overreach at scale silently converts
+  the decisive minority into mechanical SAFE labels. This is the failure
+  the validated-rules discipline exists to prevent, and the skill now
+  states it as a hard gate (below).
+
+**Bench 17 — does the skill need to be invoked?** 92 `print()` calls in
+AGO BOT, classified with and without naming the skill. The unnamed agent
+self-organized (AST enumeration, same labels, including the single DEBUG)
+and was *faster and cheaper* (54s / 0.72M) than the skill-following run
+(84s / 0.81M) — identical output. At ~100 items, reading the skill costs
+more than it saves; the protocol's value concentrates at populations
+where free-form roaming actually degrades (533+) and in its guardrails
+(mode choice, validated rules, no one-shot, no same-rater escalation).
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
