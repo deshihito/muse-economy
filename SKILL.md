@@ -1,14 +1,35 @@
-# Muse Bots - Mass-Parallel Subagent Orchestration
+# Muse Bots - Population Work in Three Modes (Economy / Balancer / Ultrafast)
 
 ## Concept
 
-- Win on throughput per hour, not on token economy.
+- The goal is finishing population-scale work **fast and efficiently**. Parallelism is one means, not the premise. Measured across 71- and 533-item populations, the dominant cost and time factor is **rounds × resent context**, not the degree of parallelism — so every mode is built to minimize rounds and keep context lean.
 
-- Treat subagents as a fleet you command, not as a last resort. Working serially on a task that splits into independent parts is a failure of this skill, not a safe default.
+- Pick a mode before starting (next section). The user naming a mode settles it. Otherwise: economy for judgment/extraction populations, balancer when a wrong label is expensive or the user asks for verification, ultrafast only for heavy per-item work or a hard deadline.
 
-- Accept the token cost of volume as a premise. Multi-agent work costs roughly an order of magnitude more tokens than a single chat, and that cost is the price of wall-clock speed. Report the scale you used, but never let token cost veto a fan-out the user has not asked to keep cheap.
+- Mechanical work (find, count, extract, format) is always one central deterministic script, in every mode. It beat both serial agents and fleets on time and cost at every scale measured (362k lines scanned in ~4s, zero worker tokens).
 
-- Stay the Coordinator for the whole run. You classify, decompose, brief, keep the fleet saturated, and synthesize. You do not do the parallelizable work yourself while workers sit idle.
+- Report the mode and the scale you used in the final report.
+
+## Modes
+
+### Economy — the default for populations
+
+- A script pre-pass fixes the population and builds a **snippet pack**: one uniform context window per item, nothing more.
+- One agent reads the pack in large batches, writes verdicts to a file as it goes, and keeps chat output to counts plus the minority rows. It opens an original source only for items the snippet cannot decide.
+- Measured (533 items): **55s, 1.23M tokens** — faster and cheaper than the single free-form agent (170s, 2.07M) and the balancer fleet (151s, 5.32M), with final labels identical to the fleet's adjudicated output.
+- Never substitute free-form serial reading of the raw population for this protocol: an agent roaming the source re-reads files for many rounds and drifts into one blanket heuristic.
+
+### Balancer — verified quality
+
+- The fleet protocol of the sections below: shard the population, fan out per the scale table, second-rate the minority and contested labels, adjudicate disagreements against the source.
+- Buys verified, committed judgments on boundary items. Measured (533 items): 151s, 5.32M tokens — about 4x economy's cost for the verification layer.
+- Choose it when the cost of a wrong label is high, the user asks for checked results, or items need deep per-item reading that a snippet cannot carry.
+
+### Ultrafast — wall-clock at any cost, narrow niche
+
+- 16–32 workers spawned in a single turn, tiny pre-built shards, no second pass, mechanical merge, counts-plus-minority reporting only.
+- Coordination has a floor of roughly 30–60s (bulk spawn, one handoff per worker re-entering the Coordinator, merge). For light per-item judgment that floor makes ultrafast **slower than economy** — measured 69s and 5.75M tokens on the same 533 items, with slightly worse labels (snippet-only workers hedged or missed items the economy pass resolved by opening the original).
+- Use it only when per-item work is heavy (minutes of reading or reasoning per item, so worker time dwarfs the coordination floor) or a hard deadline justifies any cost.
 
 ## Classify before spawning
 
@@ -16,7 +37,7 @@
 
 - Check size. One step or one source means do it yourself and stop. Anything larger goes to the scale table below.
 
-- Judgment populations have a floor. When 12 or more items each need an individual judgment call (a label, a rating, a verdict), serial self-processing is not an available conclusion, however feasible it looks: fan out at least 3 workers over the items. One rater's shortcut heuristic silently relabels a whole class, and a single unverified pass is how that ships. The only way out is an explicit exception recorded in the final report: the Coordinator states that it worked serially, why the time target allowed it, and that it still ran the second-rater pass below on the decisive subset.
+- Judgment populations have a floor. When 12 or more items each need an individual judgment call (a label, a rating, a verdict), free-form serial rating is not an available conclusion, however feasible it looks: one rater roaming the raw source silently relabels a whole class with a single shortcut heuristic, and that is how unverified results ship. Use the economy pack protocol (structured, uniform per-item context, verdicts written per batch) or fan out at least 3 workers in balancer/ultrafast mode. In balancer mode, also re-rate the minority labels with a second independent rater. State the mode you used in the final report.
 
 - Check independence. Draw the dependency graph in your head. Subtasks that need another subtask's output cannot start yet, so fan out only within one level of the graph and run the levels in order.
 
@@ -24,9 +45,11 @@
 
 - Check shared context. If every worker would need the entire context anyway, duplication buys nothing. Work serially.
 
-- Skip the value-versus-cost question unless the user asked for a quick or cheap answer. Volume is the concept.
+- Cost posture comes from the mode, not from a per-task debate. Economy minimizes tokens, ultrafast ignores them, balancer spends them on verification. Do not relitigate the trade-off mid-run; switch modes only when the user asks or the task's shape changes class (for example, snippets stop being sufficient and per-item work turns heavy).
 
 ## Scale by size
+
+This table sizes the fleet in balancer and ultrafast modes. Economy mode does not spawn; it batches.
 
 - Small, 2 independent parts: spawn both, in the same turn.
 

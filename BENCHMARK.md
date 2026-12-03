@@ -182,6 +182,41 @@ Findings:
   component-exact count of 545 — a defensible reading of the task text, and a
   reminder that coverage is only as good as the manifest's scope definition.
 
+## Benchmarks 5–6 — the three modes on the CPython population (2026-12-04)
+
+Same 533-item classification population as benchmark 4, two further conditions
+that became the skill's **economy** and **ultrafast** modes (benchmark 4's fleet
+is **balancer**):
+
+| Mode / condition | Time | Total tokens | Labels |
+|---|---|---|---|
+| **Economy**: script-built snippet pack (~37k tokens), one agent, large batches, verdicts to file | **55s** | **1.23M** | SAFE 523 / RISKY 6 / UNCLEAR 4 |
+| Balancer (bench 4, fleet + second rater + adjudication) | 151s | 5.32M | SAFE 523 / RISKY 6 / UNCLEAR 4 |
+| **Ultrafast**: 24 workers, one-turn bulk spawn, ~23 items each, no second pass | 69s | 5.75M | SAFE 523 / RISKY 4 / UNCLEAR 6 |
+| Single free-form agent (bench 4 control) | 170s | 2.07M | SAFE 523 / RISKY 3 / UNCLEAR 7 |
+
+Findings:
+
+- **Economy dominated both axes.** Preparing the evidence centrally (one
+  snippet per item) removed the two real cost drivers — the single agent's
+  self-extraction rounds and the fleet's coordination rounds. Its final labels
+  were **identical to balancer's adjudicated output**, minority sets included;
+  against balancer's first pass it agreed 529/533, and the 4 differences were
+  exactly the items balancer's adjudication later flipped to economy's answer.
+- **Ultrafast lost to economy on light items.** 24 workers × ~212k input each
+  for 23 items apiece is nearly all fixed cost, and the coordination floor
+  (bulk spawn + 24 handoffs + merge ≈ 30–60s) exceeded the judging time it
+  saved. Labels were also slightly worse: snippet-only workers missed 2 of the
+  6 RISKY items and hedged 4 extra UNCLEARs where the snippet window cut off
+  context the economy pass resolved by opening the original file.
+- **Mode guidance that follows:** economy is the default for judgment and
+  extraction populations; balancer buys verification at ~4x cost; ultrafast is
+  rational only when per-item work is heavy enough (minutes per item) that
+  worker time dwarfs the coordination floor, or under a hard deadline.
+- The skill now ships these as named modes (economy / balancer / ultrafast)
+  with mode selection up front; the fleet protocol below remains balancer's
+  playbook.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
