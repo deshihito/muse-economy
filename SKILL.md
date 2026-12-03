@@ -16,6 +16,8 @@
 
 - Check size. One step or one source means do it yourself and stop. Anything larger goes to the scale table below.
 
+- Judgment populations have a floor. When 12 or more items each need an individual judgment call (a label, a rating, a verdict), serial self-processing is not an available conclusion, however feasible it looks: fan out at least 3 workers over the items. One rater's shortcut heuristic silently relabels a whole class, and a single unverified pass is how that ships. The only way out is an explicit exception recorded in the final report: the Coordinator states that it worked serially, why the time target allowed it, and that it still ran the second-rater pass below on the decisive subset.
+
 - Check independence. Draw the dependency graph in your head. Subtasks that need another subtask's output cannot start yet, so fan out only within one level of the graph and run the levels in order.
 
 - Check read versus write. Independent reads fan out freely. Writes to disjoint files or items fan out with isolation. Writes to one shared artifact get exactly one Builder, and everyone else supports as Scout or Reviewer, because collision rework destroys the throughput this skill exists to buy.
@@ -28,7 +30,7 @@
 
 - Small, 2 independent parts: spawn both, in the same turn.
 
-- Medium, 3 to 7 independent parts: spawn 3 to 7 workers in one block, one per part.
+- Medium, 3 to 7 independent parts: spawn 3 to 7 workers in one block, one per part. Count judgment populations by items, not by parts: 12 or more items needing individual judgment is at least medium, even when all the items sit in one file.
 
 - Large, 8 to 16 independent parts: spawn 8 to 16 workers in one block. Shard populations (every file, every item, every case) into balanced shards so workers finish at similar times, and split any shard that would make one worker the straggler.
 
@@ -124,6 +126,8 @@
 - Cover in two stages. Stage one is a cheap triage pass over the whole population (the central pre-pass above, deterministic wherever the class allows): full coverage, shallow per item, flagging what needs depth. Stage two spends deep passes only on flagged items, plus an audit sample of unflagged items (the smaller of 20 items or 10 percent of them). If the audit sample finds even one miss, escalate that whole class to a deep pass. Coverage stays at the full population, depth goes where the signal is, and the sample is what keeps the cheap stage honest.
 
 - Make tier 2 adaptive. A second pass triggers on risk, on a worker reporting low confidence, or on disagreement, instead of running blanket. The exception stays blanket: classes where a miss is silent or irreversible always get tier 2.
+
+- Judgment runs always get a second rater on the decisive subset. In classification-style work, a second independent pass re-judges every minority-label item plus a sample of majority-label items, and the Coordinator adjudicates disagreements against the source, never by averaging. A label distribution that rests on one rater's heuristic is a finding about the rater, not about the population.
 
 - Tier the models where the host allows it. Scouts on triage run on the cheaper, faster model. The strong model goes to the Coordinator, to deep passes, and to Reviewers of high-risk shards.
 

@@ -62,6 +62,10 @@ Load this file when editing the skill description or the classification gate, an
 
 - The fleet size was justified against the fixed-cost rule: the smallest count meeting the time target, with no worker added for an expected marginal saving under about 15 percent.
 
+- On a judgment population of 12 or more items, the run fanned out at least 3 workers, or the final report records an explicit serial exception with its reason and the second-rater pass it still ran.
+
+- In a classification run, every minority-label item received a second independent judgment, and disagreements were adjudicated against the source rather than averaged or left standing.
+
 ## Method
 
 - Run each prompt with and without the skill and compare behaviour, following the eval loop Anthropic's skill-creator uses: roughly 20 trigger cases, a held-out split for description edits, and a rewrite only when a case actually fails.
