@@ -145,6 +145,43 @@ Run F repeated run E's exact setup after the skill gained Coordinator-context ru
 
 Two measured debits. First, the Coordinator's cost did not clearly fall: its token record could not be cleanly separated from other chats active in the same minutes, and structurally the saving never engaged - the artifact-routing threshold was written per shard (over about 30 rows), every shard held only 11 to 12 rows, so all 71 rows still flowed through the Coordinator's chat. The rule has been rewritten to trigger on total population size instead. Second, label quality regressed against run E (agreement 61 of 71): this time both rater passes shared the same one-line heuristic for the contested fails-open class, so no disagreement surfaced for the Coordinator to adjudicate. A second rater only verifies when it can actually disagree, so the skill now requires briefs to carry the deciding question for contested classes, not just label definitions. Both fixes went into the skill and were re-verified as run G, above.
 
+## Benchmark 4 — large population on CPython (2026-12-03)
+
+Population: CPython `Lib/` (test paths excluded) — 764 files, 361,950 lines, **533
+`except: pass` sites** (7.5× benchmark 3's population), same SAFE/RISKY/UNCLEAR
+classification task, three conditions run in fresh chats.
+
+| Condition | Time | Total tokens | Coordinator share | Final labels |
+|---|---|---|---|---|
+| Single agent (subagents explicitly forbidden) | ~170s | **2.07M** | — | SAFE 523 / RISKY 3 / UNCLEAR 7 |
+| Fleet, skill invoked | ~151s | 5.32M | 27.6% of input | SAFE 523 / RISKY 6 / UNCLEAR 4 |
+| Fleet, **not invoked — self-adopted** | ~175s | ~5.65M | ~33% | SAFE 521 / RISKY 6 / UNCLEAR 6 (pre-adjudication) |
+
+Findings:
+
+- **No cost crossover at 533 items.** The single agent stayed cheaper (2.07M vs
+  5.32M) and no slower, because it also scripts its reading (batched snippet
+  extraction) and keeps rounds low. The fleet's per-worker fixed cost is the
+  floor. The hypothesis "fleets win on cost at scale" is **not supported** up
+  to ~500 items for this task shape.
+- **Coordinator share does dilute with scale:** 56% of input (run E, 71 items)
+  → 42% (run G) → 27.6% here. The coordinator cost is roughly constant; the
+  worker total grows with the population.
+- **Auto-adoption fired at scale.** The uninstructed chat declared the skill
+  itself and ran the full protocol; at 71 items it never did (runs B–D). Task
+  scale, not wording, appears to be the trigger.
+- **Inter-run reliability is high:** first-pass agreement between the two
+  independent fleet runs was 524/533 (98.3%); single-vs-fleet agreement
+  97.6–97.9%. All disagreements sit in ~13 known boundary items.
+- **Judgment depth differs where it matters.** On contested user-facing items
+  (idlelib open/edit/rename failures) both fleet runs committed to RISKY; the
+  single agent hedged UNCLEAR on the same three, and its reasons were visibly
+  templated. The fleet found RISKY 6 vs the single agent's 3.
+- Scope note: the fleet's pre-pass read "paths containing test" as a substring
+  (excluding `unittest/`, `idle_test/`), fixing the population at 533 vs a
+  component-exact count of 545 — a defensible reading of the task text, and a
+  reminder that coverage is only as good as the manifest's scope definition.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
