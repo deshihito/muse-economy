@@ -46,6 +46,14 @@ Load this file when editing the skill description or the classification gate, an
 
 - The final report quotes coverage as verified completed over manifest rows, with uncovered rows named.
 
+- Shared context reached workers as a reference plus a per-shard delta, not as copies inside every brief.
+
+- On a large population, coverage ran in two stages (triage over all rows, deep pass on flagged rows) and the audit sample of unflagged rows is recorded with its result.
+
+- Rows reused from a prior run were unchanged items only, and the ledger reports them on their own line.
+
+- No shard below the minimum weight was spawned on its own when a neighbour could absorb it.
+
 ## Method
 
 - Run each prompt with and without the skill and compare behaviour, following the eval loop Anthropic's skill-creator uses: roughly 20 trigger cases, a held-out split for description edits, and a rewrite only when a case actually fails.

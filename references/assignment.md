@@ -53,6 +53,7 @@ Load this file when building the manifest, the assignment table, or the coverage
 ## Coverage
 - Manifest rows: <total, including discoveries>
 - Verified completed: <n> (<percent>%)
+- Reused from a prior verified run, item unchanged: <n>
 - Failed after reassignment: <n> - <shard ids and item ranges>
 - Out of scope by user decision: <n> - <reason>
 - Uncovered: <n> - <every row named, or "none">
@@ -60,6 +61,8 @@ Load this file when building the manifest, the assignment table, or the coverage
 
 - Verified completed means the return arrived and passed the synthesis check, not merely that a worker reported done.
 
-- The headline coverage number is verified completed over manifest rows. Report the raw counts beside any percentage.
+- The headline coverage number is verified completed over manifest rows. Report the raw counts beside any percentage, and report reused rows as their own line, never folded into verified completed.
+
+- Two-stage coverage keeps the denominator honest at lower cost: the triage pass touches every row, the deep pass touches flagged rows, and the audit sample of unflagged rows (the smaller of 20 rows or 10 percent) is recorded in the ledger notes with its result. A miss in the sample escalates the whole class to a deep pass, and the ledger then counts those rows as deep-pass rows.
 
 - A run that ends below full coverage says so in its first lines, not in a footnote.

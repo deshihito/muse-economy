@@ -105,6 +105,26 @@
 
 - Use redundancy where volume buys reliability: for a high-stakes checkable question, assign the same brief to 2 or 3 Scouts independently and compare their returns instead of trusting one. That redundant pass is the shard's tier 2 coverage, not an exception to the tier system.
 
+## Spend tokens where they buy accuracy
+
+- Volume is the concept, and waste is not volume. Every rule in this section cuts tokens that buy no accuracy, so the fleet can cover more for the same spend. Detail lives in `references/assignment.md` and the domain packs.
+
+- Reference shared context, never copy it. Write shared context to one file once, and give each worker the reference plus only its own delta. Ten workers must not mean ten copies of the same context in ten briefs.
+
+- Give each worker the least context its shard needs. A worker that reads only its shard is cheaper and sharper than one carrying the whole task.
+
+- Cover in two stages. Stage one is a cheap triage pass over the whole population: full coverage, shallow per item, flagging what needs depth. Stage two spends deep passes only on flagged items, plus an audit sample of unflagged items (the smaller of 20 items or 10 percent of them). If the audit sample finds even one miss, escalate that whole class to a deep pass. Coverage stays at the full population, depth goes where the signal is, and the sample is what keeps the cheap stage honest.
+
+- Make tier 2 adaptive. A second pass triggers on risk, on a worker reporting low confidence, or on disagreement, instead of running blanket. The exception stays blanket: classes where a miss is silent or irreversible always get tier 2.
+
+- Tier the models where the host allows it. Scouts on triage run on the cheaper, faster model. The strong model goes to the Coordinator, to deep passes, and to Reviewers of high-risk shards.
+
+- Respect a minimum shard weight. A shard worth less than about 3 tool calls of work costs more in spawn overhead than it saves, so merge it into a neighbour. Spawn overhead is a fixed cost per worker, and merging trivial shards is how the fleet amortizes it.
+
+- Reuse verified results across runs. The manifest persists. On a later run over the same population, a row whose item is unchanged (same version or hash) keeps its verified result and is marked reused instead of being covered again. The ledger reports reused rows separately, so coverage never quietly mixes fresh and cached work.
+
+- Keep returns compact and structured. Conclusions and evidence pointers come back, reasoning does not. Detail lives in the artifact, and the Coordinator opens artifacts only for load-bearing or conflicting claims.
+
 ## Synthesize once, at the end
 
 - Collect artifacts and references, not transcripts. Open an underlying artifact directly when a claim carries the answer.

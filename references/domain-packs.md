@@ -20,6 +20,16 @@ Load this file when a run belongs to a domain that has a pack, or when writing a
 
 - Keep the pack under one file and link it from one line in this index.
 
+## Draft a pack on the fly
+
+- A missing pack never blocks a run. When a domain has no pack, the Coordinator drafts an ephemeral one for the run by answering four questions: where the population is enumerated from, what the sharding unit is, what a checkable end state looks like, and what triggers tier 2.
+
+- Run under the ephemeral pack, and save it as `pack-<domain>.md` afterwards when the domain is likely to recur. Coverage of new domains grows this way, one real run at a time, instead of waiting for packs to be written up front.
+
 ## Index
 
-- No packs registered yet. Add one line per pack: name, domain, and the sharding unit it uses.
+- `pack-research.md` - research runs. Sharding unit: one sub-question or one source set.
+
+- `pack-codebase.md` - codebase audits, migrations, and multi-file changes. Sharding unit: one file or one module.
+
+- `pack-data.md` - record and document processing. Sharding unit: one record batch or one document.
