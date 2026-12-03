@@ -129,6 +129,8 @@
 
 - Judgment runs always get a second rater on the decisive subset. In classification-style work, a second independent pass re-judges every minority-label item plus a sample of majority-label items, and the Coordinator adjudicates disagreements against the source, never by averaging. A label distribution that rests on one rater's heuristic is a finding about the rater, not about the population.
 
+- Give raters the adjudication criteria, not just the labels. A second rater who shares the first rater's shortcut heuristic produces agreement, not verification - measured: in one run, both passes rated an entire contested class with the same one-line rationale and no disagreement ever surfaced. So when a class is known to be contested, the brief carries the deciding question for that class (for example: does the protected action re-validate and surface its own failure, or does the swallow remove the only record?). Raters answer that question per item; the Coordinator adjudicates where their answers differ.
+
 - Tier the models where the host allows it. Scouts on triage run on the cheaper, faster model. The strong model goes to the Coordinator, to deep passes, and to Reviewers of high-risk shards.
 
 - Respect a minimum shard weight. A shard worth less than about 3 tool calls of work costs more in spawn overhead than it saves, so merge it into a neighbour. Spawn overhead is a fixed cost per worker, and merging trivial shards is how the fleet amortizes it.
@@ -137,7 +139,7 @@
 
 - Keep returns compact and structured. Conclusions and evidence pointers come back, reasoning does not. Detail lives in the artifact, and the Coordinator opens artifacts only for load-bearing or conflicting claims.
 
-- Route bulk returns through artifacts, not chat. When a shard's result is more than about 30 rows, the worker writes the full rows to its artifact file and returns only the counts, the minority or decisive rows, and the artifact reference. Every row returned in chat re-enters the Coordinator's context and is resent on every later Coordinator round, so chat returns are the most expensive channel the fleet has.
+- Route bulk returns through artifacts, not chat. The threshold is the population, not the shard: when the whole run will produce more than about 30 rows, workers write their full rows to artifact files and return only the counts, the minority or decisive rows, and the artifact reference, however small their own shard is. A 71-row run split six ways still puts 71 rows through the Coordinator if every shard answers in chat - measured, that routing left the Coordinator's cost unchanged. Every row returned in chat re-enters the Coordinator's context and is resent on every later Coordinator round, so chat returns are the most expensive channel the fleet has.
 
 ## Synthesize once, at the end
 

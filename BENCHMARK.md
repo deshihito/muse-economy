@@ -132,6 +132,12 @@ Token records complete the picture, including the new bottleneck: the 6 first-wa
 
 Final conclusion of the verification series: the skill works as written - when it is invoked. Automatic adoption is the weak link: uninstructed fresh agents adopt its efficiency habits but not its fan-out, whatever the body and description say. Operators who want the fleet should invoke the skill explicitly, and hosts that want it automatic need a stronger trigger than description matching. Both halves of that sentence are measured, not theorized.
 
+### Run F: Coordinator discipline, and its limits
+
+Run F repeated run E's exact setup after the skill gained Coordinator-context rules (artifact-routed returns, mechanical merge). The protocol fired fully again: pre-pass, 6 shards, parallel workers at about 133k input each, a second-rater pass, final counts SAFE 68 / RISKY 3 / UNCLEAR 0, about 109 s end to end.
+
+Two measured debits. First, the Coordinator's cost did not clearly fall: its token record could not be cleanly separated from other chats active in the same minutes, and structurally the saving never engaged - the artifact-routing threshold was written per shard (over about 30 rows), every shard held only 11 to 12 rows, so all 71 rows still flowed through the Coordinator's chat. The rule has been rewritten to trigger on total population size instead. Second, label quality regressed against run E (agreement 61 of 71): this time both rater passes shared the same one-line heuristic for the contested fails-open class, so no disagreement surfaced for the Coordinator to adjudicate. A second rater only verifies when it can actually disagree, so the skill now requires briefs to carry the deciding question for contested classes, not just label definitions. Both fixes are in the skill; re-verification is the next run's job, and it is recorded here as owed, not done.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
