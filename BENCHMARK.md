@@ -104,6 +104,16 @@ Two measured facts explain the cost side. First, each fleet worker's input (abou
 
 The honest summary of all three benches: route mechanical work to a central deterministic pass and it stops being a trade-off at all; spend the fleet only where judgment is the work, with round budgets, reference-passed snippets, and the smallest fleet that meets the time target.
 
+## Behaviour verification of the updated skill (2026-12-03)
+
+Numbers show what the protocol can do; this checks what a fresh agent actually does. Two new chats with no prior conversation context received plain tasks, with the updated skill available to them. Behaviour was scored against the eval checks, and token usage was read from the host's per-agent records.
+
+Task A, mechanical: find every bare `except:` and every builtin `eval(` call in the same repository. The agent ran one AST pass over all 580 files, spawned no workers, and answered correctly (0 and 0, verified against a mechanical ground truth), including the nuance that five textual `eval(` hits are not builtin calls. Time about 34 s, 420,026 tokens, all of it the agent's own rounds - the script itself is instant, the rounds around it are not.
+
+Task B, semantic: find all 71 `except: pass` locations and classify each. The agent pre-passed with a script, classified all 71 itself in compact rows, and spawned no workers. Time about 65 s, 640,556 tokens. Two honest debits: the fleet never fired on a 71-item judgment task (the earlier fleet run did the same classification in 29 s), and with no second pass its labels drifted lenient against both earlier runs (agreement 59 of 71 with the single-agent run in benchmark 3), systematically rating permission and role-hierarchy swallows SAFE on a "the platform enforces it anyway" rationale.
+
+Verdict: the efficiency half of the protocol showed up in behaviour - central pre-pass, no mechanical work handed to workers, compact returns. The volume half did not fire here: left to its own gate, the agent judged the task single-agent-sized and accepted the slower, unverified result. Whether the gate threshold or the description needs strengthening is exactly the kind of question the eval loop exists for; it is recorded here instead of smoothed over.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
