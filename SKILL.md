@@ -10,8 +10,7 @@ Population-scale work (dozens to thousands of items) has exactly one measured-be
 | Small: one step, one source, or ≲100 light items | **Do it directly** — no protocol, no pack, no skill ceremony | At 92 items a protocol-following run was slower and costlier than a direct run with identical output |
 | Judgment / classification / extraction over a population (intake-dominated) | **Economy** (below) | 533 items: 33s / ~0.82M vs free-form agent 170s / 2.07M, labels matching the verified fleet |
 | Generation over many targets (tests, docs, clients — output-dominated) | **Probe-and-scaffold** (below), serial | Test generation: 133 cases vs 77 free-form, ≈1.5× cases per token |
-| A wrong answer is expensive, or the user asks for checked results | **Balancer** (below) | The only route that verifies: independent second rating is the one verification mechanism that measurably works |
-| Per-item work is heavy (minutes each) and item-specific, or a hard deadline | **Ultrafast** (below) | Heavy investigation: 71s vs serial 148s (2.1× faster, 3.9× tokens). Everywhere else it loses to economy |
+| A wrong answer is expensive, the user asks for checked results, or per-item work is too deep for snippets | **Balancer** (below) | The only route that verifies: independent second rating is the one verification mechanism that measurably works |
 
 The law under the table: cost and time are dominated by **rounds × resent context**, not by parallelism. Every route below is built to minimize rounds and keep context lean. A worker carries a fixed input floor (~210k tokens on the measured host) and a fleet has a coordination floor (~40–70s); that is why parallelism is the best route only when per-item work is heavy enough to dwarf both floors.
 
@@ -36,18 +35,14 @@ Floor on the measured host: ~0.8M tokens and ~35s per 533 light items, set by th
 
 Use the fleet protocol in the sections below: shard the population, fan out per the scale table, then **second-rate every minority and contested label with an independent rater** and adjudicate disagreements against the source. Give raters the deciding question for contested classes, not just the labels — two raters sharing one shortcut heuristic produce agreement, not verification. Measured: 151s / 5.32M on the 533-item population, ~4× economy, for committed judgments on the boundary items economy leaves as variance.
 
-## Route: Ultrafast (heavy, item-specific work)
-
-16–32 workers spawned in a single turn, tiny pre-built shards, no second pass, mechanical merge, counts-plus-minority reporting only. Workers must be allowed to open originals for items a snippet cannot decide (snippet-only workers hedge and miss). Do not mount economy's front end on it to "save" it — measured, the hybrid keeps ultrafast's costs and loses economy's recall. If items share investigation passes (one search answers many items), serial work amortizes them while each worker re-runs them; ultrafast's edge exists only when per-item work is deep *and* item-specific.
-
 ## Classify before spawning
 
 - Run this gate first, every time, and let it conclude "work serially" when the task does not split.
-- One step or one source: do it yourself and stop. Judgment populations of 12+ items never conclude "rate them free-form serially" — that is the failure this skill exists to prevent; they take the economy route (or balancer/ultrafast when their conditions hold).
+- One step or one source: do it yourself and stop. Judgment populations of 12+ items never conclude "rate them free-form serially" — that is the failure this skill exists to prevent; they take the economy route (or balancer when its conditions hold).
 - Draw the dependency graph: fan out only within one level, run levels in order. Independent reads fan out freely; writes to disjoint artifacts fan out with isolation; writes to one shared artifact get exactly one Builder.
 - If every worker would need the entire context anyway, duplication buys nothing. Work serially.
 
-## Scale by size (balancer and ultrafast only)
+## Scale by size (balancer only)
 
 - Medium, 3 to 7 independent parts: spawn 3 to 7 workers in one block. Count judgment populations by items: 12+ items is at least medium even in one file.
 - Large, 8 to 16 parts: spawn 8 to 16 in one block, shards balanced by weight (items × per-item cost) so workers finish together.
