@@ -217,6 +217,42 @@ Findings:
   with mode selection up front; the fleet protocol below remains balancer's
   playbook.
 
+## Benchmark 7 — heavy per-item investigation on Django (2026-12-04)
+
+Task shape chosen to be ultrafast's home turf: classify 96 Django functions
+that have no in-package references (dead code? public API? dynamically
+reached?) — each item needs repo-wide investigation across 533k lines of code
+plus tests and docs (template-tag registration under other names, signal
+receivers, `__all__`, documentation). Stratified sample of a mechanically
+extracted population of 407 candidates.
+
+| Condition | Time | Total tokens | Labels (PUBLIC/INTERNAL/TEST-ONLY/DYNAMIC/DEAD) |
+|---|---|---|---|
+| Single agent, scripted investigation | 148s | **1.98M** | 17 / 39 / 4 / 36 / 0 |
+| **Ultrafast**: 24 workers × 4 items, free investigation | **71s** | 7.69M | 26 / 39 / 4 / 27 / 0 |
+
+Findings:
+
+- **Ultrafast finally wins on time: 2.1× faster, at 3.9× the tokens.** Heavy,
+  item-specific investigation is the first measured task shape where worker
+  time clearly exceeds the coordination floor.
+- **The win is capped by duplicated shared work.** The serial agent amortizes
+  investigation passes — one repo-wide grep answers many items at once. The 24
+  workers re-ran equivalent passes independently (~294k input per worker for 4
+  items). Fleets duplicate shareable investigation; serial amortizes it.
+  Ultrafast's edge grows only when per-item work is deep *and* item-specific.
+- **The serial agent's quality was high.** All 9 apparently-unreferenced items
+  it refused to call DEAD were in fact alive via registration under a different
+  name (`do_filter` → `"filter"`) or as signal receivers — verified by hand.
+  DEAD 0 in both conditions is the true answer for this population.
+- **Agreement 85/96 (88.5%), and 9 of the 11 disagreements are one label-design
+  ambiguity**: documented template filters are both PUBLIC (documented API) and
+  DYNAMIC (reached by template string). The task defined no precedence; the
+  serial agent chose mechanism, the workers chose documentation status. With a
+  precedence rule the conditions agree ~98%. Label sets for judgment tasks
+  need precedence rules for overlapping categories — a brief-design lesson,
+  recorded here because it masquerades as a quality difference.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.

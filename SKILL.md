@@ -29,7 +29,7 @@
 
 - 16–32 workers spawned in a single turn, tiny pre-built shards, no second pass, mechanical merge, counts-plus-minority reporting only.
 - Coordination has a floor of roughly 30–60s (bulk spawn, one handoff per worker re-entering the Coordinator, merge). For light per-item judgment that floor makes ultrafast **slower than economy** — measured 69s and 5.75M tokens on the same 533 items, with slightly worse labels (snippet-only workers hedged or missed items the economy pass resolved by opening the original).
-- Use it only when per-item work is heavy (minutes of reading or reasoning per item, so worker time dwarfs the coordination floor) or a hard deadline justifies any cost.
+- Use it only when per-item work is heavy (minutes of reading or reasoning per item, so worker time dwarfs the coordination floor) or a hard deadline justifies any cost. Measured on heavy repo-wide investigation (96 Django dead-code candidates, benchmark 7): **71s vs the serial agent's 148s — 2.1× faster at 3.9× the tokens**. Note the cap: if items share investigation passes (one search answers many items), a serial agent amortizes them while each worker re-runs them, which eats the speed advantage. Ultrafast's edge is real only when per-item work is deep *and* item-specific.
 
 ## Classify before spawning
 
