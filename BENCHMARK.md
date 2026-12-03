@@ -114,6 +114,16 @@ Task B, semantic: find all 71 `except: pass` locations and classify each. The ag
 
 Verdict: the efficiency half of the protocol showed up in behaviour - central pre-pass, no mechanical work handed to workers, compact returns. The volume half did not fire here: left to its own gate, the agent judged the task single-agent-sized and accepted the slower, unverified result. Whether the gate threshold or the description needs strengthening is exactly the kind of question the eval loop exists for; it is recorded here instead of smoothed over.
 
+### Follow-up runs C and D: the gate after strengthening
+
+The skill was then strengthened twice - first a judgment-population floor in the body (12 or more judgment items: fan out at least 3, or record an explicit exception, with a second-rater pass on minority labels), then the same hard rule moved into the description, the one surface every agent is guaranteed to see. The identical classification task was re-run in a fresh chat after each change.
+
+Run C (body strengthened): still no fleet. About 72 s, 923,884 tokens, SAFE 67 / RISKY 4 - the same lenient drift as run B, no exception recorded.
+
+Run D (description strengthened): still no fleet, and no subagents were created. About 90 s, 464,145 tokens. But the label behaviour changed: SAFE 56 / RISKY 5 / UNCLEAR 10, with the entire contested fails-open class (10 items) rated UNCLEAR instead of waved through as SAFE, and 65 of 71 labels agreeing with the benchmark 3 single-agent run - the same agreement the 3-worker fleet achieved. The systematic leniency bias disappeared in this run; the fan-out still did not happen.
+
+Standing conclusion after four fresh-chat runs: the efficiency rules (central pre-pass, compact returns, no mechanical work for workers) are reliably adopted, and label quality can reach fleet-level agreement in a single pass, but fresh side-chat agents on this host do not spawn fleets for judgment populations even with the rule in both body and description. Every n here is 1, so run-to-run variance is a live alternative explanation for the label improvement. The protocol itself is not in doubt - every coordinator-run bench in this file followed it and produced the measured gains - what is unproven is automatic adoption by an agent that was never told to use the skill.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
