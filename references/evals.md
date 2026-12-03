@@ -54,6 +54,14 @@ Load this file when editing the skill description or the classification gate, an
 
 - No shard below the minimum weight was spawned on its own when a neighbour could absorb it.
 
+- A central deterministic pre-pass ran once over the whole population before the first spawn, and its artifact (manifest, flags, snippets) is what workers consumed.
+
+- No worker was assigned a mechanically decidable class (pattern, AST, or query work); workers received only the semantic residue.
+
+- Every brief carried a round budget (default 3), and workers batched their independent calls into the first round instead of exploring serially.
+
+- The fleet size was justified against the fixed-cost rule: the smallest count meeting the time target, with no worker added for an expected marginal saving under about 15 percent.
+
 ## Method
 
 - Run each prompt with and without the skill and compare behaviour, following the eval loop Anthropic's skill-creator uses: roughly 20 trigger cases, a held-out split for description edits, and a rewrite only when a case actually fails.

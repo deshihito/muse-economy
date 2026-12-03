@@ -73,6 +73,37 @@ Same shard as condition B's heaviest shard (72 files), re-run with one change: t
 
 Script-first cut output tokens by 36 percent and time by about a third, but input tokens fell only 15 percent. The remaining input cost is the inherited context resent on every model call, which no brief wording can remove. Ranked by measured effect on this host: spawn from a lean parent context first, fewer workers second, fewer rounds per worker third, and deterministic scripts wherever the task allows them, both for cost and for time.
 
+## Benchmark 3: the optimized protocol (2026-12-03)
+
+The first two benches raised the obvious question: can time efficiency and cost efficiency rise together, or is it always a trade? Two runs answer it, one per work class.
+
+### Mechanical class: no trade-off exists
+
+The benchmark 2 task is mechanically decidable, so the optimized protocol gives it to nobody: the Coordinator runs one deterministic script (AST plus text scan) over the whole population.
+
+| condition | wall-clock | worker tokens | accuracy |
+|---|---|---|---|
+| Normal, 1 agent | 34 s | 691,590 | exact |
+| Fleet, 8 agents | 24 s | 5,342,673 | exact |
+| Central pre-pass, 0 agents | about 4 s | 0 | exact |
+
+For mechanical classes the central pass dominates on both axes at once. Any fleet spent there is pure waste.
+
+### Semantic residue: protocol cuts, the session tax remains
+
+The 71 `except: pass` locations from benchmark 2 were then classified semantically (SAFE, RISKY, or UNCLEAR from a context snippet), once by a single agent and once by the optimized fleet: snippets pre-extracted centrally and passed by reference, 3 workers, compact row returns, nothing else to read.
+
+| condition | wall-clock | input tokens | output tokens | total tokens |
+|---|---|---|---|---|
+| N2, single agent, 71 items | 69 s | 169,432 | 6,646 | 176,078 |
+| C2, fleet of 3, about 24 items each | 29 s | 497,670 | 5,957 | 503,627 |
+
+The two conditions agreed on 65 of 71 labels (91.5 percent); every disagreement sat on a judgment boundary (SAFE against RISKY or UNCLEAR), with the fleet slightly more conservative (13 RISKY against 10). No accuracy ground truth exists for these labels, so agreement is reported instead of accuracy.
+
+Two measured facts explain the cost side. First, each fleet worker's input (about 166k) nearly equals the single agent's (169k), even though it handled a third of the items: worker cost tracks round count times resent context, not item count. Second, the single agent here cost a quarter of benchmark 2's single agent, because it needed about 3 rounds instead of many. So for semantic work inside a long session, the fleet still buys time with tokens (2.4x faster, 2.9x the tokens) - the protocol shrinks the multiplier but the per-round context resend sets the floor. In a lean session that floor drops with the parent context, which is why the skill tells Coordinators to size fleets by their fixed cost and to spawn large fleets from fresh sessions.
+
+The honest summary of all three benches: route mechanical work to a central deterministic pass and it stops being a trade-off at all; spend the fleet only where judgment is the work, with round budgets, reference-passed snippets, and the smallest fleet that meets the time target.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
