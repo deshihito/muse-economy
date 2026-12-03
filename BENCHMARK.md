@@ -62,6 +62,17 @@ Findings:
 
 - This is also why the skill's efficiency rules exist in their current form: pass shared context by reference, give each worker the least context its shard needs, and reuse verified results instead of re-covering them. On a host with context inheritance, those rules are the difference between a fleet that scales and one that pays the parent context eight times for a 1.4x speedup.
 
+## Consumption experiment: script-first worker (2026-12-03)
+
+Same shard as condition B's heaviest shard (72 files), re-run with one change: the worker was instructed to write and run a single deterministic script (AST scan plus text scan) instead of reading files itself.
+
+| run | wall-clock | input tokens | output tokens | total tokens | result |
+|---|---|---|---|---|---|
+| Original shard worker | 19 s | 688,426 | 1,386 | 689,812 | A 18, B 2 |
+| Script-first worker | 13 s | 584,952 | 881 | 585,833 | A 18, B 2, identical |
+
+Script-first cut output tokens by 36 percent and time by about a third, but input tokens fell only 15 percent. The remaining input cost is the inherited context resent on every model call, which no brief wording can remove. Ranked by measured effect on this host: spawn from a lean parent context first, fewer workers second, fewer rounds per worker third, and deterministic scripts wherever the task allows them, both for cost and for time.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
