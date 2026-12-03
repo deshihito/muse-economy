@@ -137,11 +137,15 @@
 
 - Keep returns compact and structured. Conclusions and evidence pointers come back, reasoning does not. Detail lives in the artifact, and the Coordinator opens artifacts only for load-bearing or conflicting claims.
 
+- Route bulk returns through artifacts, not chat. When a shard's result is more than about 30 rows, the worker writes the full rows to its artifact file and returns only the counts, the minority or decisive rows, and the artifact reference. Every row returned in chat re-enters the Coordinator's context and is resent on every later Coordinator round, so chat returns are the most expensive channel the fleet has.
+
 ## Synthesize once, at the end
 
 - Collect artifacts and references, not transcripts. Open an underlying artifact directly when a claim carries the answer.
 
-- Run a dedupe and conflict pass. Merge duplicates. Where workers disagree, surface the disagreement and decide it at Coordinator level. Never average two conflicting claims into a mush.
+- Protect the Coordinator's context; it is the fleet's scarcest resource. Measured on one host: in a fully protocol-faithful run, the Coordinator's own input reached about 1.26M tokens - more than all 8 of its workers combined - because every handoff and synthesis round resends its accumulated context. Three rules follow. Batch every spawn of a wave into one turn and do not narrate between handoffs. Merge mechanically (next rule) instead of reading every return. And keep the Coordinator's own working notes in the manifest file, not in chat prose it must carry.
+
+- Merge mechanically, read selectively. A script, or one Reviewer holding the artifacts, merges worker outputs into the ledger: counts per category, duplicates, and cross-rater disagreements. The Coordinator reads the merged artifact and opens in full only the disagreement subset and the minority-label subset; everything else stays as counts. Where workers disagree, surface the disagreement and decide it at Coordinator level against the source. Never average two conflicting claims into a mush.
 
 - Verify the merged result against the rubric in `references/verification.md`, covering factual accuracy, citation accuracy, completeness against the original request, source quality, and each brief's done criteria. Allow at most one revision loop by default.
 

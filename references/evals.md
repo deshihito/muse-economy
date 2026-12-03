@@ -66,6 +66,8 @@ Load this file when editing the skill description or the classification gate, an
 
 - In a classification run, every minority-label item received a second independent judgment, and disagreements were adjudicated against the source rather than averaged or left standing.
 
+- Shard results over about 30 rows reached the Coordinator as an artifact reference with counts and decisive rows, not as full rows in chat, and the merge into the ledger was mechanical (script or a single Reviewer), with the Coordinator opening only disagreement and minority subsets in full.
+
 ## Method
 
 - Run each prompt with and without the skill and compare behaviour, following the eval loop Anthropic's skill-creator uses: roughly 20 trigger cases, a held-out split for description edits, and a rewrite only when a case actually fails.
