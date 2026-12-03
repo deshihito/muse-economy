@@ -253,6 +253,42 @@ Findings:
   need precedence rules for overlapping categories — a brief-design lesson,
   recorded here because it masquerades as a quality difference.
 
+## Benchmark 8 — economy pushed to its limit (2026-12-04)
+
+Same 533-item CPython population as benchmarks 4–6. Two squeezes applied to
+economy at once: (1) a deterministic pre-label layer — 4 pattern rules
+(ImportError fallback, GeneratorExit/StopIteration control flow, file-removal
+cleanup, getattr probe) that mechanically settled **59 items (11%)**, all SAFE,
+at 100% precision against benchmark 5's labels; (2) a one-shot protocol for
+the remaining 474: read the snippet pack in as few rounds as possible, emit
+all verdicts in 1–2 writes, never open an original file.
+
+| Condition | Time | Total tokens | Agreement with bench 5 | RISKY recall (of bench 5's 6) |
+|---|---|---|---|---|
+| Economy (bench 5, batched) | 55s | 1.23M | — | 6/6 |
+| **Economy-extreme (bench 8)** | 63s | **0.82M** | 97.4% (519/533) | **3/6** |
+
+Findings:
+
+- The squeeze bought only **1.5× on cost** (1.23M → 0.82M), not the hoped-for
+  3×. Read pagination and the fixed base context resent every round put a
+  floor under a single chat at roughly 0.8–1.2M tokens for ~500 items on this
+  host, regardless of protocol discipline.
+- **Minority recall is what paid.** The one-shot sweep missed 2 of the 6
+  decisive RISKY items (both canonical "user action silently lost" cases that
+  every batched/fleet run caught) and hedged 5 more items UNCLEAR with
+  "not shown in snippet" — a direct cost of forbidding spot-opening of
+  originals, which benchmark 5's protocol allowed.
+- It also produced 3 novel RISKY claims the other conditions called SAFE;
+  spot-checking shows they are defensible-but-weaker readings of genuinely
+  murky items, not clear wins.
+- **Design consequence for economy mode:** keep moderate batches and
+  spot-opening; add the mechanical pre-label layer (it is free and exact);
+  do not one-shot a whole population in a single generation pass when the
+  minority labels are the product. Economy's practical floor on this host is
+  ~1M tokens per 500 light items, and squeezing below it trades away exactly
+  the labels that matter.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.

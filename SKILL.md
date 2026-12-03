@@ -14,8 +14,10 @@
 
 ### Economy — the default for populations
 
-- A script pre-pass fixes the population and builds a **snippet pack**: one uniform context window per item, nothing more.
-- One agent reads the pack in large batches, writes verdicts to a file as it goes, and keeps chat output to counts plus the minority rows. It opens an original source only for items the snippet cannot decide.
+- Before any agent runs, a **mechanical pre-label layer** settles the items a deterministic rule decides exactly (for example: ImportError fallback, control-flow exceptions, file-removal cleanup, attribute probes). Validate each rule's precision against known labels before trusting it; on the 533-item benchmark it covered 11% of the population at 100% precision, for free.
+- A script pre-pass fixes the remaining population and builds a **snippet pack**: one uniform context window per item, nothing more.
+- One agent reads the pack in moderate batches, writes verdicts to a file as it goes, and keeps chat output to counts plus the minority rows. It opens an original source whenever a snippet cannot decide an item — forbidding that measurably degrades the decisive minority labels.
+- Do not one-shot a whole population in a single generation pass: measured (benchmark 8) it saved only 1.5× cost while minority recall fell from 6/6 to 3/6. A single chat also has a practical floor (~1M tokens per 500 light items on the measured host) set by read pagination and the base context resent each round; protocol discipline cannot go far below it.
 - Measured (533 items): **55s, 1.23M tokens** — faster and cheaper than the single free-form agent (170s, 2.07M) and the balancer fleet (151s, 5.32M), with final labels identical to the fleet's adjudicated output.
 - Never substitute free-form serial reading of the raw population for this protocol: an agent roaming the source re-reads files for many rounds and drifts into one blanket heuristic.
 
