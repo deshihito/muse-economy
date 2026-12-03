@@ -489,6 +489,27 @@ more than it saves; the protocol's value concentrates at populations
 where free-form roaming actually degrades (533+) and in its guardrails
 (mode choice, validated rules, no one-shot, no same-rater escalation).
 
+## Benchmark 18 — one-shot, retried with the full recipe (2026-12-04)
+
+Bench 8's one-shot failure left a "never one-shot" rule. Retested with
+everything bench 8 lacked (pre-labels v2, fact headers, spot-opening
+allowed): one read, one write for all 429 residue items.
+
+| | Time | Tokens | Labels |
+|---|---|---|---|
+| Bench 12 (2 mega-batches) | 33s | ~0.82M | RISKY 4 firm, 98.9% agreement |
+| Bench 18 (one-shot) | 62s | ~0.85M | **Identical to bench 12, item for item** |
+
+One-shot did not degrade this time — bench 8's failure was its other
+deficits (no fact headers, spot-opening forbidden), not the single
+generation. But one-shot also did not *win*: tokens tie, and wall time
+worsened because one giant verdict generation is a single long output.
+Conclusion: batch count between one and a few is not the lever once the
+pack carries facts and spot-opening is allowed; the floor for this
+population is ~0.82M tokens and ~35–60s per 533 items, set by the pack
+itself, the session floor, and one full pass of verdict generation. The
+skill's one-shot prohibition is revised accordingly.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
