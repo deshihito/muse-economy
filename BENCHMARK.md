@@ -124,6 +124,14 @@ Run D (description strengthened): still no fleet, and no subagents were created.
 
 Standing conclusion after four fresh-chat runs: the efficiency rules (central pre-pass, compact returns, no mechanical work for workers) are reliably adopted, and label quality can reach fleet-level agreement in a single pass, but fresh side-chat agents on this host do not spawn fleets for judgment populations even with the rule in both body and description. Every n here is 1, so run-to-run variance is a live alternative explanation for the label improvement. The protocol itself is not in doubt - every coordinator-run bench in this file followed it and produced the measured gains - what is unproven is automatic adoption by an agent that was never told to use the skill.
 
+### Run E: explicit invocation separates the variables
+
+One more fresh chat, same task, one change: the task's first line told the agent to use the muse_bots skill. Everything the earlier runs skipped then happened, in order: the agent announced the skill, ran the central AST pre-pass (71 items), sharded into 6 balanced shards, spawned 6 workers in parallel, collected compact rows, ran a second-rater pass over 20 minority-label items (19 of 20 agreement, the last adjudicated by the Coordinator against the source), and reported coverage 71 of 71 with final counts SAFE 58 / RISKY 6 / UNCLEAR 7. Total time about 98 s.
+
+Token records complete the picture, including the new bottleneck: the 6 first-wave workers cost about 116k input each (696k total) and the 2 second-raters about 137k each - visibly cheaper per worker than the same work inside a long session (about 166k) and far below undisciplined workers (about 688k). The Coordinator, however, cost 1,259,919 input tokens on its own, because every worker handoff and synthesis round re-enters its context. Run total was about 2.25M tokens: the most faithful execution of the protocol and, on this host, the most expensive run of the five. Protocol fidelity and total cost are different axes; the Coordinator's context is the next cost target, ahead of the workers'.
+
+Final conclusion of the verification series: the skill works as written - when it is invoked. Automatic adoption is the weak link: uninstructed fresh agents adopt its efficiency habits but not its fan-out, whatever the body and description say. Operators who want the fleet should invoke the skill explicitly, and hosts that want it automatic need a stronger trigger than description matching. Both halves of that sentence are measured, not theorized.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
