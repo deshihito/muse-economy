@@ -67,3 +67,9 @@
 - Build the manifest and the symbol index once in the first wave and share them by reference with every later wave.
 
 - Stop a shard when its done criteria are checkably met, not when its budget runs out. The criteria, not the spend, decide completeness.
+
+## Generation over many targets
+
+- When the population work is generating artifacts against executable targets (tests for many functions, clients for many endpoints, docs from many schemas), run a **behavior-probe pre-pass** first: a script calls each target on a battery of inputs and records measured outputs and exceptions, and the generation pack carries those measurement rows next to the source. Writers convert measured rows into artifacts instead of guessing expected behavior and burning fix rounds. Measured (bench 15): ~2× the test cases at ≈1.5× cases per token versus free-form generation, with first-run failures only on inputs the battery never probed — so size the battery to the cases that matter.
+- Pre-generate the output's mechanical skeleton by script (imports, stubs, boilerplate, one slot per manifest item) and have writers fill slots, so output-side mechanical work costs no agent rounds either.
+- Do not fan generation out to a fleet at small scale: at 18 targets a 6-worker fleet matched serial wall time at 2.3× the tokens (bench 15F). Generation fleets pay only when per-item generation is heavy and the population is large enough to amortize the coordination floor.

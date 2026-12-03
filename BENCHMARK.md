@@ -424,6 +424,40 @@ intake pack touches. The skill's economy claims are scoped accordingly;
 making the good pattern *reliable* rather than agent-dependent remains
 economy's value even where its measured edge is small.
 
+## Benchmark 15 — structural optimization for generation (2026-12-04)
+
+Same generation task as bench 14 (tests for 18 stdlib functions), with two
+structural additions: a **behavior-probe pack** — a script actually calls
+each function on a battery of inputs (118 recorded calls) and the pack
+carries measured input→output/exception rows next to the source — and a
+**script-generated scaffold** (imports + one stub test function per target).
+
+| | Time | Tokens | Test cases | First-run failures | Pass |
+|---|---|---|---|---|---|
+| Bench 14 free-form | 76s | 1.19M | 77 | 3 expectation corrections | 77/77 |
+| Bench 14 source pack | 71s | 1.58M | 63 | 0 | 63/63 |
+| **Bench 15S probe+scaffold, serial** | 89s | 1.38M | **133** | 2 (both on cases outside the probe battery) | 133/133 |
+| Bench 15F probe pack, fleet ×6 | 77s | 2.68M | 125 | 0 | 125/125 |
+
+Findings:
+
+- **The probe table works as a generation lever — on output density.**
+  Writers converted measured rows into tests at roughly double the rate
+  (133 cases vs 77 free-form; ≈1.5× cases per token and per second).
+  Raw time/tokens did not drop because the extra productivity went into
+  volume; on a fixed-quota task the same effect would appear as savings.
+  Expectation quality tracked probe coverage exactly: the serial run's only
+  two failures were cases the battery had not probed.
+- **Fleet generation does not pay at this scale.** 77s ≈ serial's 89s at
+  2.3× the tokens (six worker floors plus a coordinator that ingested six
+  long reports). Generation items are independent, but 18 items is far
+  below the scale where the coordination floor amortizes.
+- General rule for generation populations: pre-measure everything about
+  the target that a script can measure (behavior, signatures, examples),
+  pre-generate the output's mechanical skeleton, and let the agent spend
+  its rounds on the judgment residue. This is the generation-side analog
+  of the snippet pack — pack *measurements*, not just source.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
