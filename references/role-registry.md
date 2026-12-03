@@ -1,0 +1,31 @@
+# Role Registry
+
+Load this file when a task needs a role beyond the four generic ones, or when a domain pack registers its own roles.
+
+## Generic roles
+
+- Coordinator: decomposes, briefs, saturates, synthesizes. Exactly one per run, and it is the main agent unless the run is extra large.
+
+- Scout: read-only. Search, read, enumerate, compare, measure. Returns condensed findings with sources.
+
+- Builder: writes one disjoint artifact or partition. Owns its file set exclusively for the run.
+
+- Reviewer: judges only. Clean context, no editing, verdict plus specific defects.
+
+## Registering a specialized role
+
+- Define every specialized role as a specialization of exactly one generic role, inheriting its limits. A specialized Scout stays read-only. A specialized Builder still owns a disjoint partition. A specialized Reviewer still never edits.
+
+- Give each registered role five fields: name, generic parent, job in one sentence, allowed tools, and its done criteria.
+
+- Keep the registry one line per role in a summary table, with detail below only for roles that need it.
+
+## Examples of specializations
+
+- Extractor (Scout): pulls structured records out of many sources into one fixed schema.
+
+- FactChecker (Reviewer): checks claims in a draft against primary sources and returns only the claims that fail, with the source that refutes each one.
+
+- Coder (Builder): implements one module or one file group, with its tests, in its own worktree.
+
+- Counter (Scout): enumerates a full population and returns counts per category, so coverage claims rest on the population and not on samples.

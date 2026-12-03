@@ -1,0 +1,5 @@
+name: muse_bots
+title: Muse Bots - Mass-Parallel Subagent Orchestration
+description: "Orchestrate any multi-part task as a fleet of parallel subagents instead of working serially. Use whenever a request has several independent parts, many items to process, multi-source research, comparisons, audits, multi-file work, or population-wide checks, even if the user never mentions subagents or parallel work. The concept is throughput per hour bought with volume - spawn in bulk, keep every slot busy, and synthesize once at the end. Do not use for single-step tasks or strict dependency chains."
+category: Work and knowledge
+include_in_prompt: true

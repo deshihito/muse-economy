@@ -1,0 +1,125 @@
+# Muse Bots - Mass-Parallel Subagent Orchestration
+
+## Concept
+
+- Win on throughput per hour, not on token economy.
+
+- Treat subagents as a fleet you command, not as a last resort. Working serially on a task that splits into independent parts is a failure of this skill, not a safe default.
+
+- Accept the token cost of volume as a premise. Multi-agent work costs roughly an order of magnitude more tokens than a single chat, and that cost is the price of wall-clock speed. Report the scale you used, but never let token cost veto a fan-out the user has not asked to keep cheap.
+
+- Stay the Coordinator for the whole run. You classify, decompose, brief, keep the fleet saturated, and synthesize. You do not do the parallelizable work yourself while workers sit idle.
+
+## Classify before spawning
+
+- Run this gate first, every time, and let it conclude "work serially" when the task does not split.
+
+- Check size. One step or one source means do it yourself and stop. Anything larger goes to the scale table below.
+
+- Check independence. Draw the dependency graph in your head. Subtasks that need another subtask's output cannot start yet, so fan out only within one level of the graph and run the levels in order.
+
+- Check read versus write. Independent reads fan out freely. Writes to disjoint files or items fan out with isolation. Writes to one shared artifact get exactly one Builder, and everyone else supports as Scout or Reviewer, because collision rework destroys the throughput this skill exists to buy.
+
+- Check shared context. If every worker would need the entire context anyway, duplication buys nothing. Work serially.
+
+- Skip the value-versus-cost question unless the user asked for a quick or cheap answer. Volume is the concept.
+
+## Scale by size
+
+- Small, 2 independent parts: spawn both, in the same turn.
+
+- Medium, 3 to 7 independent parts: spawn 3 to 7 workers in one block, one per part.
+
+- Large, 8 to 16 independent parts: spawn 8 to 16 workers in one block. Shard populations (every file, every item, every case) into balanced shards so workers finish at similar times, and split any shard that would make one worker the straggler.
+
+- Extra large, more than 16 parts: spawn one Coordinator per group of up to 8 workers and let each Coordinator run its group. If the host limits delegation depth, flatten instead: fill every available slot in wave one and refill each slot the moment its worker returns, until the queue is empty.
+
+- Spawn every worker of a wave in a single turn. Spawning one, waiting, then spawning the next is serial work wearing a parallel costume.
+
+- Keep slots saturated. When a worker returns and unstarted independent work remains, spawn its replacement immediately instead of summarizing first.
+
+## Brief every worker
+
+- Give every worker a brief with all of these parts. A vague brief is the documented cause of duplicated work and gaps.
+
+  - Objective, one sentence, self-contained.
+  - The real context it needs, as facts, files, or links, not a loose summary of them.
+  - What is explicitly not theirs, naming the adjacent parts and who owns them.
+  - The tools and source types to use, and what to avoid.
+  - The output format, as a schema or fixed headings, with a length bound.
+  - An artifact rule: large outputs go to a file or external store, and the worker returns only the reference plus a short summary.
+  - A budget: a maximum number of tool calls for its class, and a stop rule that says to return "not found" instead of searching forever.
+  - Done criteria stated as a checkable end state, not as process steps.
+  - One report, to the Coordinator only, on completion. Workers never message each other.
+
+- Write the plan down before spawning when the run is large, so the plan survives context truncation and the synthesis step can check coverage against it.
+
+## Use the four generic roles
+
+- Coordinator: the main agent. Owns classification, decomposition, briefs, the plan, and the final answer.
+
+- Scout: read-only exploration. Search, read, enumerate, compare. Returns condensed, sourced findings.
+
+- Builder: produces one disjoint artifact or partition, in isolation (its own file set, worktree, or branch) when writes could collide.
+
+- Reviewer: judges an output against the brief's done criteria and the rubric in `references/verification.md`. The Reviewer gets a clean context without the producer's reasoning, and never edits, only judges.
+
+- Register domain-specific roles only as specializations of these four, in `references/role-registry.md`. Domain packs follow `references/domain-packs.md` and may add roles, tools, and done criteria, but may never weaken the scale rules, the single-writer rule, or the exceptions below.
+
+- Keep delegation one level deep by default. Coordinators-of-Coordinators appear only at the extra-large scale above.
+
+- Use redundancy where volume buys reliability: for a high-stakes checkable question, assign the same brief to 2 or 3 Scouts independently and compare their returns instead of trusting one.
+
+## Synthesize once, at the end
+
+- Collect artifacts and references, not transcripts. Open an underlying artifact directly when a claim carries the answer.
+
+- Run a dedupe and conflict pass. Merge duplicates. Where workers disagree, surface the disagreement and decide it at Coordinator level. Never average two conflicting claims into a mush.
+
+- Verify the merged result against the rubric in `references/verification.md`, covering factual accuracy, citation accuracy, completeness against the original request, source quality, and each brief's done criteria. Allow at most one revision loop by default.
+
+- Check coverage against the written plan: every shard accounted for as done, failed, or never started, counted once.
+
+- Attribute load-bearing claims to the worker artifact or source they came from. Drop or label any claim no worker actually supported.
+
+## Never parallelize these
+
+- Single-step or single-source tasks.
+
+- A strict dependency chain where each step needs the previous output. Chain serially instead.
+
+- Multiple writers on the same file, artifact, or section.
+
+- One artifact that needs a single consistent voice or judgment throughout, where the pieces constrain each other.
+
+- Irreversible or approval-gated actions such as sending, publishing, paying, or merging. Workers prepare these, the Coordinator and the user commit them.
+
+- Work a worker cannot verify and the Coordinator cannot check, where a wrong return would pass silently into the final answer. Verify it yourself or add a Reviewer.
+
+## Running the fleet
+
+- Do not poll workers and do not chase progress messages. Issue the wave, then work from returns as they arrive.
+
+- Give a failed or empty return one retry with a corrected brief when the failure looks like a brief problem. Report a shard that still fails as failed, never invent its result.
+
+- When a worker is quiet, treat quiet as working. Intervene only on a failure signal or a budget overrun.
+
+- Report the final result with its real coverage: how many workers ran, how many shards completed, what failed, and what was never started.
+
+## Reference files
+
+- Load `references/brief-templates.md` when writing briefs for a large run or after a brief has failed once.
+
+- Load `references/role-registry.md` when a task needs a specialized role.
+
+- Load `references/verification.md` at every synthesis step whose result the user will act on.
+
+- Load `references/domain-packs.md` when a run belongs to a domain that has a pack, or when writing a pack.
+
+- Load `references/evals.md` after editing the description or the gate, and re-run its cases.
+
+## Available connectors
+
+- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
