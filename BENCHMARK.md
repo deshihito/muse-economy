@@ -324,6 +324,43 @@ Findings:
   amortizes — with spot-opening restored for undecidable items. Untested at
   that scale; stated as the design's expected niche, not a result.
 
+## Benchmarks 10–11 — trying to perfect economy, and what actually held (2026-12-04)
+
+Two attempts to improve on benchmark 5's economy protocol, same population:
+
+| Run | Addition | Time | Tokens | RISKY (of consensus 6) |
+|---|---|---|---|---|
+| Economy (bench 5) | — | **55s** | **1.23M** | **6/6** |
+| Bench 10 | Pre-labels v2 (19.5%), fact headers, same-rater escalation opening original files | 140s | 2.76M | 4/6 |
+| Bench 11 | Pre-labels v2, mechanically flagged escalation dossiers (141 items, full enclosing functions, no file opening) | 85s | 2.40M | 1/6 |
+| Balancer (bench 4) | Fleet + independent second rater + adjudication | 151s | 5.32M | 6/6 |
+
+Findings:
+
+- **Every addition cost more than it bought.** Escalation rounds multiply the
+  dominant term (rounds × resent context). Opening original files was the
+  worst (bench 10); pre-extracted dossiers were cheaper but still doubled
+  economy's cost (bench 11).
+- **Same-rater escalation is not verification — it can manufacture
+  confidence.** Bench 11's second pass flipped 15 UNCLEAR → SAFE, including
+  one item (`email/_header_value_parser.py:1164`) where the source itself
+  carries an `# XXX: Need to figure out how to register defects` comment and
+  four other independent reads said RISKY. A single rater re-reading its own
+  work argues itself into a plausible story; it does not check anything.
+- **The "recall" yardstick itself needed auditing.** The 6 decisive items
+  were re-read from source for this write-up. Two are firm RISKY (one is the
+  XXX-comment case; one a rename failure with no feedback path). Four are
+  genuinely contested boundary items where reasonable raters split — across
+  all runs in this document their labels distribute RISKY/UNCLEAR/SAFE, with
+  the cross-run majority matching bench 5's and balancer's sets. Single-rater
+  protocols (any economy variant) carry irreducible variance on exactly these
+  items; the independent second rater is balancer's irreducible core, and no
+  within-one-rater protocol trick replaced it.
+- **Economy's final form is benchmark 5 plus the pre-label layer** — the one
+  unambiguous win (free, exact, validated). Expected cost ~1.1M tokens / ~55s
+  per 533 light items, balancer-grade labels on ~98–99% of items, with
+  boundary-item variance as the known, priced-in residue.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
