@@ -12,7 +12,7 @@ Load this file when a run belongs to a domain that has a pack, or when writing a
 
 ## Writing a pack
 
-- Start from the population of the domain: name the unit the fleet shards by (files, items, cases, sources) and the balanced shard size.
+- Start from the population of the domain: name the unit the fleet shards by (files, items, cases, sources), the balanced shard size, and where the population is enumerated from (a listing, an index, a query), so the manifest in `assignment.md` can be built mechanically instead of from memory. A pack that cannot name its population source cannot promise coverage.
 
 - Name the domain's shared artifacts explicitly, because those are where the single-writer rule will bite.
 

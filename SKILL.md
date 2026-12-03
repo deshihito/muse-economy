@@ -38,6 +38,26 @@
 
 - Keep slots saturated. When a worker returns and unstarted independent work remains, spawn its replacement immediately instead of summarizing first.
 
+## Assign for coverage
+
+- Coverage is measured against a named population, never against the plan you happened to write. Detail and templates live in `references/assignment.md`.
+
+- Enumerate the population first and write it as a manifest: every file, item, case, or source in scope, one row each. When the population is not yet known, the first wave is enumeration Scouts whose only job is the manifest, and the main work waits for it.
+
+- Build the assignment table before spawning: shard, items, required capability tags, role, owner, status. No shard without an owner, and no worker without a shard.
+
+- Match shards to roles by capability tags, not by order. A shard goes only to a role whose declared tags cover its requirements. When nothing matches, split the shard until a part matches, or register a specialization in `references/role-registry.md` first.
+
+- Balance by weight, not by count. Estimate each shard's weight as its item count times its per-item cost, and give every worker a similar total weight. Split heavy shards and merge trivial ones.
+
+- Tier the coverage. Every shard gets one full pass. High-risk shards, where a miss is expensive or silent, get a second independent pass or a Reviewer on top. State the tier per shard in the table.
+
+- Grow the population during the run. Workers report items they discover outside their shard to the Coordinator instead of chasing them. The Coordinator adds each discovery to the manifest and assigns it in the next wave, so coverage expands past the initial enumeration instead of being capped by it.
+
+- Reassign failures, do not abandon them. A failed or stalled shard goes to a fresh worker with a corrected brief, covering only the items the first worker did not complete. Completed items stay marked and are never redone.
+
+- Close on the ledger, not on impressions. A run closes only when every manifest row is completed, failed after reassignment, or explicitly declared out of scope by the user. Report coverage as verified completed over total manifest rows, and name every uncovered row.
+
 ## Brief every worker
 
 - Give every worker a brief with all of these parts. A vague brief is the documented cause of duplicated work and gaps.
@@ -92,7 +112,7 @@
 
 - Verify the merged result against the rubric in `references/verification.md`, covering factual accuracy, citation accuracy, completeness against the original request, source quality, and each brief's done criteria. Allow at most one revision loop by default.
 
-- Check coverage against the written plan: every shard accounted for as done, failed, or never started, counted once.
+- Check coverage against the manifest using the ledger in `references/assignment.md`: every row accounted for as verified completed, failed, out of scope, or uncovered, counted once.
 
 - Attribute load-bearing claims to the worker artifact or source they came from. Drop or label any claim no worker actually supported.
 
@@ -121,6 +141,8 @@
 - Report the final result with its real coverage: how many workers ran, how many shards completed, what failed, and what was never started.
 
 ## Reference files
+
+- Load `references/assignment.md` when building the manifest, the assignment table, or the coverage ledger for any run at medium scale or above.
 
 - Load `references/brief-templates.md` when writing briefs for a large run or after a brief has failed once.
 

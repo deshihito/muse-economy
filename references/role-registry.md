@@ -16,7 +16,7 @@ Load this file when a task needs a role beyond the four generic ones, or when a 
 
 - Define every specialized role as a specialization of exactly one generic role, inheriting its limits. A specialized Scout stays read-only. A specialized Builder still owns a disjoint partition. A specialized Reviewer still never edits.
 
-- Give each registered role five fields: name, generic parent, job in one sentence, allowed tools, and its done criteria.
+- Give each registered role six fields: name, generic parent, job in one sentence, allowed tools, its done criteria, and its capability tags drawn from the standard set in `assignment.md` (search, read, code, write, data, measure, verify, judge). Assignment matches shards to roles by these tags, so a role without tags cannot be assigned.
 
 - Keep the registry one line per role in a summary table, with detail below only for roles that need it.
 

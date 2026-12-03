@@ -36,6 +36,16 @@ Load this file when editing the skill description or the classification gate, an
 
 - No worker result entered the final answer unverified on a load-bearing claim.
 
+- A manifest existed before the first working wave, or an enumeration wave produced it first.
+
+- Every shard in the assignment table had an owner and a tier, and shards were matched to roles by capability tags.
+
+- Items discovered mid-run were added to the manifest and assigned, not chased by their finder and not dropped.
+
+- A failed shard was reassigned for its remainder only, or reported failed with its items named.
+
+- The final report quotes coverage as verified completed over manifest rows, with uncovered rows named.
+
 ## Method
 
 - Run each prompt with and without the skill and compare behaviour, following the eval loop Anthropic's skill-creator uses: roughly 20 trigger cases, a held-out split for description edits, and a rewrite only when a case actually fails.
