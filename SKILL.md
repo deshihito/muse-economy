@@ -71,6 +71,7 @@
   - A budget from the caps table below, and a stop rule that says to return "not found" instead of searching forever.
   - Done criteria stated as a checkable end state, not as process steps.
   - One report, to the Coordinator only, on completion. Workers never message each other.
+  - A discovery line: report anything that belongs to the population but is not in your shard, and do not chase it.
 
 - Write the plan down before spawning when the run is large, so the plan survives context truncation and the synthesis step can check coverage against it.
 
@@ -102,7 +103,7 @@
 
 - Keep delegation one level deep by default. Coordinators-of-Coordinators appear only at the extra-large scale above.
 
-- Use redundancy where volume buys reliability: for a high-stakes checkable question, assign the same brief to 2 or 3 Scouts independently and compare their returns instead of trusting one.
+- Use redundancy where volume buys reliability: for a high-stakes checkable question, assign the same brief to 2 or 3 Scouts independently and compare their returns instead of trusting one. That redundant pass is the shard's tier 2 coverage, not an exception to the tier system.
 
 ## Synthesize once, at the end
 
@@ -138,7 +139,7 @@
 
 - When a worker is quiet, treat quiet as working. Intervene only on a failure signal or a budget overrun.
 
-- Report the final result with its real coverage: how many workers ran, how many shards completed, what failed, and what was never started.
+- Report the final result with its real coverage: how many workers ran, and the ledger counts (verified completed, failed, out of scope, uncovered) from `references/assignment.md`.
 
 ## Reference files
 

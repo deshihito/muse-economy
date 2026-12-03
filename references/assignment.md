@@ -12,13 +12,15 @@ Load this file when building the manifest, the assignment table, or the coverage
 
 - A manifest row is never deleted. Rows leave scope only by a status change to out-of-scope, with the reason recorded.
 
+- Every row carries a status from this lifecycle: pending, assigned, completed, failed, out-of-scope. The Coordinator owns every transition and makes them at two moments only: when a wave is assigned, and when a return is processed. The closing ledger counts rows by this status, so per-row status exists for every shard, large or small. A shard's status in the assignment table is only a rollup of its rows: queued, running, returned, verified, failed, or reassigned.
+
 ## The assignment table
 
 ```markdown
-| shard | items | weight | required tags | role | owner | tier | status |
-|---|---|---|---|---|---|---|---|
-| S1 | items 1-20 | 20 | search, read | Scout | worker-1 | 1 | running |
-| S2 | items 21-30 | 30 | code, write | Builder | worker-2 | 2 | queued |
+| shard | items | weight | required tags | role | owner | tier | tier reason | status |
+|---|---|---|---|---|---|---|---|---|
+| S1 | items 1-20 | 20 | search, read | Scout | worker-1 | 1 | - | running |
+| S2 | items 21-30 | 30 | code, write | Builder | worker-2 | 2 | costly | queued |
 ```
 
 - Weight is item count times per-item cost. A shard of 10 heavy items can outweigh a shard of 50 trivial ones, and the table should say so.
@@ -39,7 +41,7 @@ Load this file when building the manifest, the assignment table, or the coverage
 
 ## Reassignment
 
-- Track status per item inside a shard when a shard is large, so a partial return marks exactly which items are done.
+- Track status per item in the manifest rows, so a partial return marks exactly which items are done. Shard size does not change this, because the ledger counts rows, not shards.
 
 - Reassign only the remainder. The new brief names the completed items as not yours.
 

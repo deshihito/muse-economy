@@ -15,6 +15,7 @@ Load this file when writing briefs for a large or extra-large run, or when a bri
 - Budget: at most <T> tool calls. If the target does not exist, return "not found" and stop
 - Done when: <checkable end state>
 - Report: once, to the Coordinator, on completion
+- Discoveries: report anything that belongs to the population but is not in your shard, and do not chase it
 ```
 
 ## Scout variant

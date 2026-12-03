@@ -32,7 +32,7 @@ Load this file when editing the skill description or the classification gate, an
 
 - Every brief carried a budget and a stop rule.
 
-- The final report states coverage as completed, failed, and never started.
+- The final report states coverage in the ledger categories: verified completed, failed, out of scope, and uncovered.
 
 - No worker result entered the final answer unverified on a load-bearing claim.
 

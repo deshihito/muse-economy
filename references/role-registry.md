@@ -4,13 +4,13 @@ Load this file when a task needs a role beyond the four generic ones, or when a 
 
 ## Generic roles
 
-- Coordinator: decomposes, briefs, saturates, synthesizes. Exactly one per run, and it is the main agent unless the run is extra large.
+- Coordinator: decomposes, briefs, saturates, synthesizes. Exactly one per run, and it is the main agent unless the run is extra large. Tags: read, verify, judge.
 
-- Scout: read-only. Search, read, enumerate, compare, measure. Returns condensed findings with sources.
+- Scout: read-only. Search, read, enumerate, compare, measure. Returns condensed findings with sources. Tags: search, read, data, measure.
 
-- Builder: writes one disjoint artifact or partition. Owns its file set exclusively for the run.
+- Builder: writes one disjoint artifact or partition. Owns its file set exclusively for the run. Tags: code, write, data.
 
-- Reviewer: judges only. Clean context, no editing, verdict plus specific defects.
+- Reviewer: judges only. Clean context, no editing, verdict plus specific defects. Tags: read, verify, judge.
 
 ## Registering a specialized role
 
@@ -22,10 +22,10 @@ Load this file when a task needs a role beyond the four generic ones, or when a 
 
 ## Examples of specializations
 
-- Extractor (Scout): pulls structured records out of many sources into one fixed schema.
+- Extractor (Scout): pulls structured records out of many sources into one fixed schema. Tags: search, read, data.
 
-- FactChecker (Reviewer): checks claims in a draft against primary sources and returns only the claims that fail, with the source that refutes each one.
+- FactChecker (Reviewer): checks claims in a draft against primary sources and returns only the claims that fail, with the source that refutes each one. Tags: search, read, verify.
 
-- Coder (Builder): implements one module or one file group, with its tests, in its own worktree.
+- Coder (Builder): implements one module or one file group, with its tests, in its own worktree. Tags: code, write.
 
-- Counter (Scout): enumerates a full population and returns counts per category, so coverage claims rest on the population and not on samples.
+- Counter (Scout): enumerates a full population and returns counts per category, so coverage claims rest on the population and not on samples. Tags: read, data, measure.
