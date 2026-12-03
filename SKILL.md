@@ -48,11 +48,25 @@
   - The tools and source types to use, and what to avoid.
   - The output format, as a schema or fixed headings, with a length bound.
   - An artifact rule: large outputs go to a file or external store, and the worker returns only the reference plus a short summary.
-  - A budget: a maximum number of tool calls for its class, and a stop rule that says to return "not found" instead of searching forever.
+  - A budget from the caps table below, and a stop rule that says to return "not found" instead of searching forever.
   - Done criteria stated as a checkable end state, not as process steps.
   - One report, to the Coordinator only, on completion. Workers never message each other.
 
 - Write the plan down before spawning when the run is large, so the plan survives context truncation and the synthesis step can check coverage against it.
+
+## Tool-call caps per worker
+
+- Scout on a simple lookup: at most 10 tool calls.
+
+- Scout on a comparison or one shard of a large run: at most 15 tool calls.
+
+- Scout on deep research: at most 40 tool calls, with the sources named so far returned when the cap hits.
+
+- Builder: at most 30 tool calls, including its own tests and checks.
+
+- Reviewer: at most 10 tool calls. A Reviewer reads and judges, it does not re-run the work.
+
+- A worker that hits its cap returns what it has, labelled partial. Hitting a cap is a result, not a failure to hide.
 
 ## Use the four generic roles
 
@@ -94,7 +108,7 @@
 
 - Irreversible or approval-gated actions such as sending, publishing, paying, or merging. Workers prepare these, the Coordinator and the user commit them.
 
-- Work a worker cannot verify and the Coordinator cannot check, where a wrong return would pass silently into the final answer. Verify it yourself or add a Reviewer.
+- Work whose return nobody can check, where a wrong return would pass silently into the final answer. Delegate a part like this only when a Reviewer or your own check covers it. When neither is possible, keep that part yourself.
 
 ## Running the fleet
 

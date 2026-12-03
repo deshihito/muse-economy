@@ -6,7 +6,7 @@
 
 ## 何が入っているか
 
-- `SKILL.md` — 核。分類ゲート、規模別の起動数（中規模 3〜7、 大規模 8〜16、特大は Coordinator の階層化かスロット補充）、ブリーフ契約、単一ライター規則、統合と検証、並列化禁止リスト
+- `SKILL.md` — 核。分類ゲート、規模別の起動数（小規模 2、中規模 3〜7、大規模 8〜16、特大は Coordinator 1体につき最大8体のグループ階層化かスロット補充）、ブリーフ契約、単一ライター規則、統合と検証、並列化禁止リスト
 - `skill.yaml` — Muse 用のスキル定義（`include_in_prompt: true` で常時提示）
 - `references/` — 役割レジストリ、ブリーフ雛形、検証ルーブリック、ドメインパック規約、発火評価ケース
 
@@ -18,7 +18,7 @@
 
 ## 根拠
 
-Anthropic の multi-agent research system（orchestrator-worker、並列 3〜5 体、単体比 +90.2%、トークン約15倍）、Cognition の "Don't Build Multi-Agents"（暗黙の判断の衝突）、Agent Skills 仕様（description 駆動の発火、段階的開示）を土台に合成した。
+Anthropic の multi-agent research system（orchestrator-worker、単体比 +90.2%、トークン約15倍。なお同システムの既定バッチは 3〜5 体で、本スキルの規模表とは別物）、Cognition の "Don't Build Multi-Agents"（暗黙の判断の衝突）、Agent Skills 仕様（description 駆動の発火、段階的開示）を土台に合成した。
 
 ## インストール
 
