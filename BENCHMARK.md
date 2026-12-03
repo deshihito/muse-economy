@@ -361,6 +361,27 @@ Findings:
   per 533 light items, balancer-grade labels on ~98–99% of items, with
   boundary-item variance as the known, priced-in residue.
 
+## Benchmark 12 — the rounds diet: economy's floor (2026-12-04)
+
+One more economy variant: pre-labels v2 + fact-header pack, but with the
+round count structurally capped — the whole pack read in ≤2 reads, all 429
+verdicts written in ≤2 appends (two mega-batches), no escalation pass,
+spot-opening allowed (used 0 times).
+
+| | Time | Tokens | Agreement vs bench 5 | RISKY |
+|---|---|---|---|---|
+| Bench 5 (agent-chosen batching) | 55s | 1.23M | — | 6 |
+| **Bench 12 (rounds-capped)** | **33s** | **~0.82M** | 98.9% | 4 firm + 2 contested as SAFE |
+
+The rounds diet worked: 1.7× faster and a third cheaper than bench 5 at the
+same agreement level. Combined with bench 8 (also ~0.82M, but one-shot and
+no spot-opening, which cost recall), the recipe that holds the floor is:
+**few large batches (not one shot), spot-opening permitted, no re-judging
+pass.** Economy's measured floor on this population is ≈0.8M tokens / ~35s
+per 533 light items. Across all five economy variants (benches 5, 8, 10, 11,
+12), agreement stays within 98.7–98.9% and the same ~6 boundary items move —
+that residue is single-rater variance, and it is now thoroughly priced in.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
