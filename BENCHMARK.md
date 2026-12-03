@@ -33,10 +33,39 @@ For each file, state its purpose in one sentence and quote one thing it explicit
 
 The parallel fleet finished in 23 s against the serial agent's 53 s, a 2.3x speedup, with identical measured accuracy: every returned quote in both conditions appears verbatim in its source file, and both conditions covered the full population. Per-shard completion times in the parallel run were 17 to 23 s, so the slowest shard, not the average, set the total, which is why the skill balances shards by weight and splits stragglers.
 
+## Benchmark 2: repository review, normal vs fleet (2026-12-03)
+
+A second bench on a real repository, run the same day, this time with token usage measured from the host's per-agent usage records.
+
+- Target: the AGO BOT repository at its current main, 580 Python files and 137,443 lines, tests excluded.
+
+- Task, identical for both conditions: find every silent exception swallow (`except` whose body is only `pass`) and every blocking `time.sleep(` call, reported as file:line. Ground truth was computed mechanically first: 71 and 17 locations.
+
+- Condition N, normal review: one agent, one plain request, whole repository.
+
+- Condition B, fleet review: the population sharded into 8 line-balanced shards of about 17,180 lines each, 8 Scout agents in parallel, results merged by the Coordinator.
+
+- Times are agent lifetimes (agent creation to completion) from host records. Token figures are the host's recorded per-agent input and output tokens, summed over the condition's agents. Coordinator tokens for condition B are not included, because the Coordinator is the main agent and its usage is not separable from the surrounding session.
+
+| condition | wall-clock | input tokens | output tokens | total tokens | accuracy vs ground truth | coverage |
+|---|---|---|---|---|---|---|
+| N, normal, 1 agent | 34 s | 688,809 | 2,781 | 691,590 | A 71/71, B 17/17, exact set match | 580/580 files |
+| B, fleet, 8 agents | 24 s | 5,332,947 | 9,726 | 5,342,673 | A 71/71, B 17/17, exact set match | 580/580 files |
+
+Findings:
+
+- The fleet was 1.4x faster (24 s against 34 s) at identical, mechanically verified accuracy. Per-shard times were 13 to 24 s, so again the slowest shard set the total.
+
+- The fleet cost 7.7x the tokens. The cause is visible in the per-agent records: almost every worker's input is about 688k tokens, the same as the single normal agent's, because on this host a subagent inherits the parent conversation's context. The review output itself is only about 1 to 2k tokens per worker. Fan-out on this host multiplies a fixed context cost of roughly the parent context size, per worker.
+
+- That makes the absolute token numbers session-specific: they were measured inside a long session with a large context to inherit. The structural finding generalizes, the totals do not. In a fresh session the same fleet would pay a far smaller fixed cost per worker.
+
+- This is also why the skill's efficiency rules exist in their current form: pass shared context by reference, give each worker the least context its shard needs, and reuse verified results instead of re-covering them. On a host with context inheritance, those rules are the difference between a fleet that scales and one that pays the parent context eight times for a 1.4x speedup.
+
 ## What this does and does not show
 
-- It shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24.
+- The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
 
-- It does not show an accuracy improvement, and it does not measure token cost. Parallelism here is a time purchase, exactly as the skill's concept states.
+- The second bench measures token cost on a real repository, and the honest summary is: 1.4x faster, 7.7x the tokens, identical accuracy, with the token multiplier dominated by per-worker context inheritance on this host.
 
-- One run per condition, one host, one model family. Re-run it on your own population before quoting the ratio.
+- One run per condition, one host, one model family. Re-run it on your own population before quoting the ratios.
