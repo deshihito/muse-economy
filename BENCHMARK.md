@@ -289,6 +289,41 @@ Findings:
   ~1M tokens per 500 light items, and squeezing below it trades away exactly
   the labels that matter.
 
+## Benchmark 9 — economy-mounted ultrafast (2026-12-04)
+
+The hybrid the measurements suggested: economy's front end (mechanical
+pre-labels + snippet pack) with ultrafast's back end — the 474-item residue
+sharded 16 × ~30 items, workers judging from the pack only, one write each,
+mechanical merge.
+
+| Condition | Time | Total tokens | Agreement with bench 5 | RISKY recall |
+|---|---|---|---|---|
+| Economy (bench 5) | **55s** | **1.23M** | — | **6/6** |
+| Economy-extreme (bench 8) | 63s | 0.82M | 97.4% | 3/6 |
+| **Economy-mounted ultrafast (bench 9)** | 72s | ~4.25M | 98.7% | 4/6 |
+| Ultrafast (bench 6, no pack) | 69s | 5.75M | 98.5% | 4/6 |
+
+Findings:
+
+- **No time win at this scale.** The workers themselves finished within ~45s,
+  but bulk spawn + 16 handoffs + merge put the end-to-end at 72s — the
+  coordination floor again, roughly 40–70s on this host however the run is
+  organized. Economy's 55s stands.
+- **A per-worker input floor of ~210k tokens** appeared in every fleet run
+  (bench 6: ~212k × 24, bench 9: ~213k × 16, bench 7: ~294k with repo
+  investigation). N workers therefore cost ≥ N × 210k before any content —
+  the single constant that explains all fleet totals on this host.
+- **The recall gap is the snippet-only constraint, not parallelism.** Across
+  benches 6, 8 and 9, the same two items (idlelib open/edit actions silently
+  lost) were missed by every snippet-only protocol and caught by every
+  protocol allowed to open originals (bench 5, balancer). Their snippets
+  genuinely under-determine the label. Decisive-item quality tracks
+  *spot-opening permission*, not batch size or worker count.
+- Where the hybrid should win: populations large enough that serial batching
+  takes many minutes (thousands of items), where the fixed coordination floor
+  amortizes — with spot-opening restored for undecidable items. Untested at
+  that scale; stated as the design's expected niche, not a result.
+
 ## What this does and does not show
 
 - The first bench shows fan-out buying wall-clock time on per-item reading work, at equal measured accuracy, on a population of 24. It does not show an accuracy improvement, and it did not measure token cost.
