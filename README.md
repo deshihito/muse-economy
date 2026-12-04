@@ -74,3 +74,7 @@ Muse 用スキル。母集団規模のタスク（判定、抽出、生成、調
 ## インストール
 
 このフォルダを `~/workspace/custom-skills/muse_bots/` に置く。
+
+## ライセンス
+
+MIT License（[LICENSE](LICENSE)）
